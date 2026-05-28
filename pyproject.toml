@@ -1,0 +1,61 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "federal-capture-pipeline"
+version = "0.1.0"
+description = "End-to-end federal capture pipeline: discover solicitations, recommend bids, security-assess the agent, and produce a combined Capture & Authorization Brief."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Adam Barrett" }]
+keywords = ["llm", "agent", "govcon", "procurement", "federal", "ato", "evals", "forward-deployed"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+# Composes the three companion repos. Pinned by git URL to demonstrate they fit together.
+dependencies = [
+    "procurement-agent-evals @ git+https://github.com/ab75173/procurement-agent-evals.git",
+    "pre-ato-harness @ git+https://github.com/ab75173/pre-ato-harness.git",
+]
+
+[project.optional-dependencies]
+# Live discovery from SAM.gov (needs SAM_GOV_API_KEY); offline mode does not require this.
+live = [
+    "sam-gov-mcp @ git+https://github.com/ab75173/sam-gov-mcp.git",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ab75173/federal-capture-pipeline"
+Repository = "https://github.com/ab75173/federal-capture-pipeline"
+Issues = "https://github.com/ab75173/federal-capture-pipeline/issues"
+
+[project.scripts]
+capture-brief = "federal_capture_pipeline.cli:main"
+
+[tool.hatch.metadata]
+# Required to depend on the companion repos by git URL.
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/federal_capture_pipeline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
